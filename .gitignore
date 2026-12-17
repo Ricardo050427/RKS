@@ -1,0 +1,11 @@
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs y temporales
+*.log
+*.tmp
+
+# Dependencias locales opcionales
+node_modules/
