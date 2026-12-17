@@ -1,9 +1,9 @@
-# robots.txt — Optimizado para SEO Local México en Hostinger
+# robots.txt — RKS | Optimizado para SEO Local México en Hostinger
 User-agent: *
 Allow: /
 
 Disallow: /admin/
 Disallow: /private/
 
-# Sustituir con el dominio real antes de publicar en Hostinger
-Sitemap: https://verticeoperativo.mx/sitemap.xml
+# Sustituir con el dominio real de RKS antes de publicar en Hostinger
+Sitemap: https://rks.mx/sitemap.xml

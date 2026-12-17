@@ -1,60 +1,25 @@
 # CONTEXTO_CHAT.md — Traspaso completo del proyecto RKS
 
-Este archivo resume todo el contexto, decisiones de diseño y trabajo completado en la sesión original para que puedas retomar exactamente donde nos quedamos desde cualquier otra computadora en Antigravity.
+Este archivo resume el brief, el rediseño completo estilo **Antigravity** para **RKS** y los pendientes para continuar desde cualquier computadora.
 
 ---
 
-## 1. Objetivo y Brief Original del Usuario
+## 1. Identidad y Rediseño Solicitado por el Usuario
+- **Compañía / Marca:** **RKS**
+- **Inspiración visual del Homepage:** `antigravity.google` — homepage minimalista cinético con campo interactivo de partículas ingrávidas en HTML5 Canvas (`#rks-antigravity-canvas`) con repulsión suave al cursor, tipografía monumental centrada, botones pill (`9999px`), superficies limpias de alto contraste y pie monumental `RKS`.
+- **Paleta oficial RKS:**
+  - **Principal:** Morado RKS (`#7C3AED` / `#8B5CF6` / `#A78BFA`)
+  - **Secundario:** Negro Obsidiana (`#08080C` / `#101018` / `#161622`)
+  - **Terciario (elegido estratégicamente):** Platino Hielo (`#F4F4F7` / `#D8D8E3` / `#A8A8BC`) para contraste tipográfico AAA y botones secundarios nítidos.
+- **Alcance completado:** Se rediseñó tanto el **homepage** como **todas las secciones inferiores** (UVP, Paquetes 1 y 2, Impacto + Simulador ROI, Casos por industria en México, Metodología 90 días, Diagnóstico express y Footer monumental) al nuevo sistema visual y nombre **RKS**.
 
-Crear un sitio web profesional B2B de servicios de consultoría en automatización e Inteligencia Artificial para PyMEs en México, enfocado en conversión, claridad de valor, estándar **UI/UX 2026** y optimización total para **Hostinger**.
-
-- **Audiencia:** Directores generales, gerentes de operaciones y dueños de PyMEs en México.
-- **Tono:** Profesional, ejecutivo, directo, orientado a resultados y cercano.
-- **Propuesta Única de Valor (UVP):** *"Transformamos la complejidad operativa de las PyMEs mexicanas en ventajas competitivas mediante automatización inteligente e Inteligencia Artificial aplicada. Menos fricción, más rentabilidad."*
-- **Secciones requeridas (todas implementadas en `index.html`):**
-  - **A. Hero:** *"Automatización e Inteligencia Artificial para PyMEs: Escala tu operación sin incrementar tu nómina."* + subtítulo + CTA `Agendar Diagnóstico Gratuito`.
-  - **B. Paquetes de Soluciones:**
-    - *Paquete 1:* Modernización BI y Aceleración con IA.
-    - *Paquete 2:* Portales Operativos y Control de Inventario a Medida.
-  - **C. Ahorro y Eficiencia:** Hasta 40% reducción de tiempos administrativos, ROI medible en los primeros 90 días, implementación ágil + **Simulador interactivo de ahorro operativo en MXN** con transferencia en 1 clic al formulario.
-  - **D. Portafolio Vivo / Casos de Éxito:** Switcher modular para 4 industrias clave en México (Logística y Distribución, Manufactura Ligera, Comercio B2B y Servicios Profesionales) en formato *Reto inicial ➔ Solución implementada ➔ Resultado cuantificable*.
-  - **E. Puerta de Entrada de Diagnóstico:** *"¿Sabes qué procesos de tu negocio están absorbiendo tu rentabilidad?"* + sesión express de 30 min sin costo + formulario breve (Nombre, Empresa, Correo Electrónico y Principal Desafío Operativo).
-- **SEO Local México:** Palabras clave objetivo *"Consultoría IA PyMEs México"*, *"Automatización de procesos empresariales"* y *"Control de inventario a medida"*, con metadatos Open Graph, `JSON-LD` (`ProfessionalService` + `OfferCatalog`), `robots.txt` y `sitemap.xml`.
-
----
-
-## 2. Estado Actual (Completado y Verificado)
-
-- Sitio web estático completo en HTML5 / CSS3 / Vanilla JS (`index.html`, `styles.css`, `app.js`), sin dependencias de runtime para máximo puntaje PageSpeed en Hostinger.
-- 3 fotografías editoriales originales generadas y optimizadas a `.webp` (65–111 KB) con respaldo `.jpg` en `assets/images/`:
-  - `hero-consultoria-mx.webp`
-  - `paquete-bi-analitica.webp`
-  - `caso-logistica-inventario.webp`
-- Configuración lista para servidor Hostinger LiteSpeed/Apache en `.htaccess`.
-- **Auditorías ya aprobadas:**
-  - `impeccable detect`: 0 errores críticos, 0 patrones genéricos de IA.
-  - Verificación visual e interactiva en navegador real en **escritorio (`1440×900`)** y **móvil (`390×844`)**: 0 errores de consola, 0 desbordamiento horizontal, imágenes completas sin huecos, tabs y simulador ROI validados, y formulario con validación <100 ms y reinicio limpio.
-
----
+## 2. Arquitectura Técnica (Optimizada para Hostinger)
+- `index.html`, `styles.css`, `app.js` en Vanilla ES6 sin frameworks pesados.
+- Motor de partículas `#rks-antigravity-canvas` a 60 fps con soporte `devicePixelRatio`, pausa automática fuera de viewport y respaldo estático bajo `prefers-reduced-motion: reduce`.
+- Fotografía editorial en `.webp` ultraligero (`assets/images/`) + `.htaccess` (HTTPS 301, HSTS, Gzip, caché 1 año), `robots.txt` y `sitemap.xml` apuntando a `rks.mx`.
 
 ## 3. Pendientes de Personalización Antes de Publicar en Hostinger
-
-Estos son los elementos editables que quedaron preparados con valores de demostración para que el usuario los ajuste cuando lo indique:
-
-1. **Marca comercial:** Actualmente usa `Vértice Operativo` (definir si cambiará a `RKS` u otro nombre comercial y reemplazar el logotipo SVG en `index.html`).
-2. **Dominio y correo:** Reemplazar `https://verticeoperativo.mx` y `contacto@verticeoperativo.mx` en `index.html`, `app.js`, `robots.txt` y `sitemap.xml`.
-3. **Conexión real del formulario:** Definir `FORM_ENDPOINT` en `app.js` (línea 11) con Formspree, webhook de Make/n8n o script PHP SMTP de Hostinger.
-4. **Casos de éxito reales:** Sustituir los 4 escenarios ilustrativos de `#casos` cuando el usuario provea casos reales con métricas propias (actualmente llevan una nota transparente de escenarios representativos).
-
----
-
-## 4. Cómo Vista-Previa Localmente en la Otra Computadora
-
-Desde la raíz del repositorio:
-
-```powershell
-# Con Node.js (sin instalar dependencias)
-npx --yes serve .
-```
-
-O abre `index.html` directamente en tu navegador.
+1. Confirmar dominio final (actualmente `https://rks.mx`) y correo (`contacto@rks.mx`) en `index.html`, `app.js`, `robots.txt` y `sitemap.xml`.
+2. Configurar `FORM_ENDPOINT` en `app.js` (línea 11) con Formspree, webhook de Make/n8n o script PHP SMTP de Hostinger.
+3. Reemplazar los 4 escenarios ilustrativos en `#casos` cuando existan casos de clientes reales de RKS.
+4. (Opcional) Si el usuario quiere iterar páginas secundarias o añadir más bloques estilo Antigravity (p. ej. demostración interactiva de agente o subpáginas de Paquete 1 / Paquete 2), partir de los tokens en `DESIGN.md` y `styles.css`.

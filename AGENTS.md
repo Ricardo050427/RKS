@@ -1,15 +1,15 @@
-# AGENTS.md — Instrucciones para Antigravity en este repositorio
+# AGENTS.md — Instrucciones para Antigravity en el repositorio RKS
 
 Si estás continuando este proyecto en una nueva computadora o en una nueva conversación de Antigravity, lee primero en este orden:
 
-1. `CONTEXTO_CHAT.md` — Brief original del usuario, estado actual del proyecto, pruebas realizadas y pendientes por personalizar.
-2. `PRODUCT.md` — Tono B2B, propuesta única de valor, secciones obligatorias, SEO local (México) y supuestos editables.
-3. `DESIGN.md` — Sistema de diseño corporativo 2026, paleta bloqueada, tipografía, geometría y reglas de microinteracciones.
+1. `CONTEXTO_CHAT.md` — Brief original, rediseño RKS estilo Antigravity, estado actual y pendientes por personalizar.
+2. `PRODUCT.md` — Tono B2B, propuesta única de valor, secciones obligatorias y SEO local (México).
+3. `DESIGN.md` — Paleta bloqueada (Morado `#7C3AED` + Negro Obsidiana `#08080C` + Platino Hielo `#F4F4F7`), geometría pill y física del canvas hero.
 4. `HOSTINGER_GUIA_IMPLEMENTACION.md` — Despliegue en Hostinger (`public_html/` con LiteSpeed o Hostinger Website Builder).
 
-## Reglas no negociables al editar este proyecto
-- **Tema claro bloqueado:** Mantener el fondo arquitectónico `#FAFBF9` / `#FFFFFF` / `#F1F5F8` y el acento único `#0B4F6C` (Azul Petróleo Ejecutivo). Nunca introducir modo oscuro parcial, degradados púrpuras/neón ni texto con gradiente.
-- **Cero estética genérica de IA:** No agregar etiquetas *eyebrow* en mayúsculas sobre encabezados, no usar tarjetas idénticas de 3 columnas con íconos genéricos, no usar emojis como íconos ni capturas falsas construidas con `<div>`.
-- **CTA consistente:** Mantener una sola etiqueta de intención principal (`Agendar Diagnóstico Gratuito`) en cabecera, hero, paquetes y formulario.
-- **Rendimiento para Hostinger:** Cero frameworks pesados en runtime; mantener HTML/CSS/Vanilla JS ligero, imágenes en `.webp` con respaldo `.jpg`, propiedades animadas únicamente en GPU (`transform`, `opacity`), `@media (hover: hover) and (pointer: fine)` y `@media (prefers-reduced-motion: reduce)`.
-- **Idioma y mercado:** Español de México (`es-MX`), cifras en MXN y referencia de privacidad conforme a la LFPDPPP.
+## Reglas no negociables al editar RKS
+- **Marca:** La compañía se llama **RKS**.
+- **Paleta bloqueada:** Tema oscuro unificado en Negro Obsidiana (`#08080C` / `#101018`), Morado principal (`#7C3AED` / `#8B5CF6` / `#A78BFA`) y Platino Hielo terciario (`#F4F4F7` / `#D8D8E3`). No mezclar secciones blancas ni introducir un cuarto color arbitrario.
+- **Estilo Antigravity sin clichés baratos:** Conservar el campo interactivo de partículas en el hero (`#rks-antigravity-canvas`), botones pill (`9999px`), paneles `16px`, cero texto con gradiente, cero etiquetas *eyebrow* en mayúsculas sobre títulos y cero capturas falsas de `<div>`.
+- **CTA consistente:** Una sola etiqueta de acción principal (`Agendar Diagnóstico Gratuito`).
+- **Rendimiento para Hostinger:** Cero frameworks pesados en runtime; mantener HTML/CSS/Vanilla JS ligero, `.webp` con respaldo `.jpg`, animaciones GPU (`transform`, `opacity`), `@media (hover: hover) and (pointer: fine)` y `@media (prefers-reduced-motion: reduce)`.

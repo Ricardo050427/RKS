@@ -1,6 +1,6 @@
 /**
- * Vértice Operativo — Interacciones UX 2026 (Vanilla ES6, < 10KB, cero dependencias)
- * Optimizado para despliegue ligero en Hostinger con Core Web Vitals óptimos.
+ * RKS — Motor Cinético Antigravity + Interacciones UX 2026 (Vanilla ES6, cero dependencias)
+ * Optimizado para despliegue ligero en Hostinger con rendimiento 60fps.
  */
 (function () {
   'use strict';
@@ -8,11 +8,233 @@
   // =========================================================================
   // CONFIGURACIÓN DE ENVÍO PARA HOSTINGER (Opcional)
   // Reemplaza null por tu endpoint de Formspree, Make/n8n webhook o PHP en Hostinger
-  // Ejemplo: const FORM_ENDPOINT = 'https://formspree.io/f/tu-id';
   // =========================================================================
   const FORM_ENDPOINT = null;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* -----------------------------------------------------------------------
+     0. Campo Cinético de Partículas estilo Antigravity (60fps, GPU-friendly)
+        Partículas en morado RKS + platino con deriva ascendente sin gravedad
+        y repulsión elástica suave al movimiento del cursor.
+     ----------------------------------------------------------------------- */
+  function initAntigravityCanvas() {
+    const canvas = document.getElementById('rks-antigravity-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const hero = canvas.closest('.hero-antigravity');
+    const palette = [
+      { r: 124, g: 58, b: 237 },  // Morado RKS #7C3AED
+      { r: 139, g: 92, b: 246 },  // Morado medio #8B5CF6
+      { r: 167, g: 139, b: 250 }, // Lavanda luminoso #A78BFA
+      { r: 244, g: 244, b: 247 }  // Platino hielo #F4F4F7
+    ];
+
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let particles = [];
+    let pointer = { x: -9999, y: -9999, active: false };
+    let rafId = null;
+    let isVisible = true;
+    let tick = 0;
+
+    function createParticles() {
+      const area = width * height;
+      const count = Math.max(65, Math.min(185, Math.round(area / 7600)));
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      particles = [];
+
+      for (let i = 0; i < count; i += 1) {
+        // Distribución orbital elegante alrededor del viewport (más densa en periferia)
+        const angle = Math.random() * Math.PI * 2;
+        const radiusBias = 0.24 + Math.pow(Math.random(), 0.72) * 0.82;
+        const rx = width * 0.54 * radiusBias;
+        const ry = height * 0.56 * radiusBias;
+        const homeX = cx + Math.cos(angle) * rx;
+        const homeY = cy + Math.sin(angle) * ry;
+        const color = palette[i % 5 === 0 ? 3 : i % 3];
+        const isDash = i % 3 === 0;
+
+        particles.push({
+          x: homeX,
+          y: homeY,
+          homeX,
+          homeY,
+          vx: 0,
+          vy: 0,
+          size: isDash ? 1.8 + Math.random() * 1.4 : 1.5 + Math.random() * 2.1,
+          length: isDash ? 7 + Math.random() * 10 : 0,
+          angle: Math.atan2(homeY - cy, homeX - cx) + Math.PI * 0.5,
+          driftSpeed: 0.14 + Math.random() * 0.28,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.28 + Math.random() * 0.58,
+          color
+        });
+      }
+    }
+
+    function resize() {
+      if (!hero) return;
+      const rect = hero.getBoundingClientRect();
+      width = Math.max(320, Math.round(rect.width));
+      height = Math.max(460, Math.round(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      createParticles();
+      drawFrame(true);
+    }
+
+    function drawFrame(staticOnly) {
+      ctx.clearRect(0, 0, width, height);
+
+      // Resplandor atmosférico muy contenido en morado RKS en la parte superior
+      const bgGlow = ctx.createRadialGradient(
+        width * 0.5,
+        height * 0.2,
+        10,
+        width * 0.5,
+        height * 0.35,
+        Math.max(width, height) * 0.62
+      );
+      bgGlow.addColorStop(0, 'rgba(124, 58, 237, 0.16)');
+      bgGlow.addColorStop(0.55, 'rgba(124, 58, 237, 0.04)');
+      bgGlow.addColorStop(1, 'rgba(8, 8, 12, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      const repelRadius = 155;
+      const repelRadiusSq = repelRadius * repelRadius;
+
+      if (!staticOnly) tick += 0.008;
+
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
+
+        if (!staticOnly) {
+          // Movimiento flotante ingrávido (ascenso suave + onda orbital)
+          p.homeY -= p.driftSpeed * 0.32;
+          if (p.homeY < -24) {
+            p.homeY = height + 24;
+            p.y = p.homeY;
+          }
+
+          const targetX = p.homeX + Math.cos(tick + p.phase) * 14;
+          const targetY = p.homeY + Math.sin(tick * 1.15 + p.phase) * 10;
+
+          // Repulsión orgánica al cursor
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < repelRadiusSq && distSq > 0.01) {
+              const dist = Math.sqrt(distSq);
+              const force = (1 - dist / repelRadius) * 1.65;
+              p.vx += (dx / dist) * force;
+              p.vy += (dy / dist) * force;
+            }
+          }
+
+          // Retorno elástico suave (resorte amortiguado)
+          p.vx += (targetX - p.x) * 0.028;
+          p.vy += (targetY - p.y) * 0.028;
+          p.vx *= 0.88;
+          p.vy *= 0.88;
+          p.x += p.vx;
+          p.y += p.vy;
+        }
+
+        const { r, g, b } = p.color;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
+
+        if (p.length > 0) {
+          const rot = p.angle + (staticOnly ? 0 : Math.sin(tick + p.phase) * 0.25);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(rot);
+          ctx.lineWidth = p.size;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-p.length * 0.5, 0);
+          ctx.lineTo(p.length * 0.5, 0);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function loop() {
+      if (!isVisible || prefersReducedMotion.matches) {
+        rafId = null;
+        return;
+      }
+      drawFrame(false);
+      rafId = window.requestAnimationFrame(loop);
+    }
+
+    function startLoop() {
+      if (prefersReducedMotion.matches) {
+        drawFrame(true);
+        return;
+      }
+      if (!rafId && isVisible) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    }
+
+    if (hero) {
+      hero.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = hero.getBoundingClientRect();
+          pointer.x = e.clientX - rect.left;
+          pointer.y = e.clientY - rect.top;
+          pointer.active = true;
+        },
+        { passive: true }
+      );
+
+      hero.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+    }
+
+    if ('IntersectionObserver' in window && hero) {
+      const heroVis = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0].isIntersecting;
+          if (isVisible) startLoop();
+        },
+        { threshold: 0.01 }
+      );
+      heroVis.observe(hero);
+    }
+
+    let resizeTimer = null;
+    window.addEventListener(
+      'resize',
+      () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(resize, 120);
+      },
+      { passive: true }
+    );
+
+    resize();
+    startLoop();
+  }
+
+  initAntigravityCanvas();
 
   /* -----------------------------------------------------------------------
      1. Barra de progreso de lectura (GPU transform: scaleX) + Nav activa
@@ -91,7 +313,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     3. Menú móvil accesible (Escape, click exterior, restauración de foco)
+     3. Menú móvil accesible
      ----------------------------------------------------------------------- */
   const menuBtn = document.getElementById('mobile-menu-toggle');
   const mobileDrawer = document.getElementById('mobile-drawer');
@@ -126,7 +348,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     4. Sistema genérico de Tabs con indicador deslizante GPU (Paquetes + Casos)
+     4. Sistema de Tabs con indicador deslizante GPU (Paquetes + Casos)
      ----------------------------------------------------------------------- */
   function initSlidingTabs(tablistEl, indicatorEl) {
     if (!tablistEl || !indicatorEl) return;
@@ -135,10 +357,8 @@
 
     function positionIndicator(activeTab) {
       if (!activeTab) return;
-      const offsetX = activeTab.offsetLeft;
-      const width = activeTab.offsetWidth;
-      indicatorEl.style.width = `${width}px`;
-      indicatorEl.style.transform = `translateX(${offsetX}px)`;
+      indicatorEl.style.width = `${activeTab.offsetWidth}px`;
+      indicatorEl.style.transform = `translateX(${activeTab.offsetLeft}px)`;
     }
 
     function activateTab(tab, focusTab) {
@@ -207,7 +427,7 @@
   );
 
   /* -----------------------------------------------------------------------
-     5. Estimador Interactivo de Ahorro Operativo (Momento Firma)
+     5. Estimador Interactivo de Ahorro Operativo RKS
      ----------------------------------------------------------------------- */
   const sliderHours = document.getElementById('slider-hours');
   const sliderRate = document.getElementById('slider-rate');
@@ -296,7 +516,7 @@
 
   if (transferCalcBtn) {
     transferCalcBtn.addEventListener('click', () => {
-      const summary = `Estimación inicial: ~${latestEstimate.weeklyHours} hrs/sem en tareas manuales (objetivo ${latestEstimate.effPct}% automatización ≈ ${latestEstimate.hoursSaved} hrs/mes y ${mxnFormatter.format(latestEstimate.monthlyMxn)} MXN/mes recuperables). Buscamos evaluar cómo priorizar esta automatización.`;
+      const summary = `Estimación inicial: ~${latestEstimate.weeklyHours} hrs/sem en tareas manuales (objetivo ${latestEstimate.effPct}% automatización ≈ ${latestEstimate.hoursSaved} hrs/mes y ${mxnFormatter.format(latestEstimate.monthlyMxn)} MXN/mes recuperables). Buscamos evaluar cómo priorizar esta automatización con RKS.`;
       applyPrefill('Estimación de ahorro cargada en tu desafío operativo.', summary);
     });
   }
@@ -308,7 +528,7 @@
       e.preventDefault();
       applyPrefill(
         `Interés preseleccionado: ${pkg}.`,
-        `Nos interesa evaluar el alcance de "${pkg}" para nuestra operación actual.`
+        `Nos interesa evaluar el alcance de "${pkg}" con RKS para nuestra operación actual.`
       );
     });
   });
@@ -325,7 +545,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     7. Formulario de Diagnóstico (Validación en vivo <100ms + Estado completo)
+     7. Formulario de Diagnóstico RKS (Validación en vivo <100ms)
      ----------------------------------------------------------------------- */
   const form = document.getElementById('diagnostic-form');
   const submitBtn = document.getElementById('submit-btn');
@@ -428,8 +648,7 @@
           });
           if (!response.ok) throw new Error('Error de envío');
         } else {
-          // Modo demostración local: transición realista breve (<380ms)
-          await new Promise((resolve) => window.setTimeout(resolve, 340));
+          await new Promise((resolve) => window.setTimeout(resolve, 320));
         }
 
         confirmName.textContent = payload.nombre;
@@ -442,7 +661,7 @@
         pChallenge.appendChild(document.createTextNode(payload.desafio));
         confirmSummary.appendChild(pChallenge);
 
-        lastSubmittedPlainText = `Solicitud de Diagnóstico Express (30 min)\nNombre: ${payload.nombre}\nEmpresa: ${payload.empresa}\nCorreo: ${payload.correo}\nDesafío: ${payload.desafio}`;
+        lastSubmittedPlainText = `Solicitud de Diagnóstico Express RKS (30 min)\nNombre: ${payload.nombre}\nEmpresa: ${payload.empresa}\nCorreo: ${payload.correo}\nDesafío: ${payload.desafio}`;
 
         form.hidden = true;
         confirmationEl.hidden = false;
@@ -451,7 +670,7 @@
         const errDesafio = document.getElementById('err-desafio');
         if (errDesafio) {
           errDesafio.textContent =
-            'No pudimos enviar el formulario en este momento. Intenta de nuevo o escríbenos directamente a contacto@verticeoperativo.mx.';
+            'No pudimos enviar el formulario en este momento. Intenta de nuevo o escríbenos directamente a contacto@rks.mx.';
         }
       } finally {
         submitBtn.disabled = false;
