@@ -1,6 +1,9 @@
 # RKS — Sitio Web B2B de Consultoría en Automatización e IA para PyMEs (México)
 
-Sitio web corporativo de alto rendimiento diseñado bajo estándares **UI/UX 2026**, orientado a conversión B2B en México y optimizado para despliegue directo en **Hostinger**.
+Sitio web corporativo de alto rendimiento diseñado bajo estándares **UI/UX 2026** (Homepage Topográfico 3D en Negro Obsidiana, Morado RKS y Platino), orientado a conversión B2B en México y optimizado para **Hostinger** y **GitHub Pages**.
+
+- **Vista en vivo (GitHub Pages):** https://ricardo050427.github.io/RKS/
+- **Laboratorio de 3 variantes de Hero:** https://ricardo050427.github.io/RKS/hero-lab.html
 
 ## Continuar este proyecto desde otra computadora en Antigravity
 
