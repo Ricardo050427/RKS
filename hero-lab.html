@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RKS — Laboratorio de Homepage (3 Opciones de Malla en Relieve)</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#060609">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-black: #060609;
+      --bg-surface: #0e0e14;
+      --purple-main: #7c3aed;
+      --purple-vivid: #8b5cf6;
+      --purple-light: #a78bfa;
+      --purple-pale: #ddd6fe;
+      --platinum: #f4f4f7;
+      --platinum-mid: #b4b4c6;
+      --platinum-dim: #7c7c92;
+      --hairline: rgba(244, 244, 247, 0.1);
+      --hairline-strong: rgba(244, 244, 247, 0.2);
+
+      --font-display: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      background-color: var(--bg-black);
+      color: var(--platinum);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    ::selection {
+      background-color: var(--purple-main);
+      color: #ffffff;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--purple-light);
+      outline-offset: 3px;
+    }
+
+    /* ======================================================================
+       ESCENARIO PRINCIPAL (100dvh, lienzo de malla a pantalla completa)
+       ====================================================================== */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      background-color: var(--bg-black);
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .mesh-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Cabecera minimalista flotante RKS */
+    .top-bar {
+      position: fixed;
+      top: 20px;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding-inline: clamp(20px, 4vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--platinum);
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      background: rgba(14, 14, 20, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline);
+    }
+
+    .top-nav a {
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--platinum-mid);
+      text-decoration: none;
+      transition: color 140ms var(--ease-out);
+    }
+
+    .top-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      background: var(--platinum);
+      color: var(--bg-black);
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .top-cta:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .top-nav a:hover {
+        color: var(--platinum);
+      }
+
+      .top-cta:hover {
+        background-color: #ffffff;
+      }
+    }
+
+    /* ======================================================================
+       CAPAS DE CONTENIDO HERO (3 arquitecturas tipográficas distintas)
+       ====================================================================== */
+    .hero-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      padding: 96px clamp(22px, 5vw, 64px) 128px;
+      display: flex;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition:
+        opacity 300ms var(--ease-out),
+        transform 360ms var(--ease-out),
+        visibility 300ms var(--ease-out);
+    }
+
+    .hero-layer.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .hero-interactive {
+      pointer-events: auto;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      margin: 0;
+      color: var(--platinum);
+      font-weight: 600;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--platinum-mid);
+      line-height: 1.56;
+    }
+
+    /* Botones Pill elegantes */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-purple {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 50px;
+      padding: 6px 7px 6px 24px;
+      border-radius: 9999px;
+      background-color: var(--purple-main);
+      color: #ffffff;
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      font-family: var(--font-display);
+      font-size: 0.93rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background-color 150ms var(--ease-out),
+        transform 120ms var(--ease-out);
+    }
+
+    .btn-purple:active {
+      transform: scale(0.975);
+    }
+
+    .btn-platinum {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 50px;
+      padding: 6px 7px 6px 24px;
+      border-radius: 9999px;
+      background-color: var(--platinum);
+      color: var(--bg-black);
+      border: 1px solid var(--platinum);
+      font-family: var(--font-display);
+      font-size: 0.93rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background-color 150ms var(--ease-out),
+        transform 120ms var(--ease-out);
+    }
+
+    .btn-platinum:active {
+      transform: scale(0.975);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 12px 22px;
+      border-radius: 9999px;
+      background: rgba(14, 14, 20, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline-strong);
+      color: var(--platinum);
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        border-color 150ms var(--ease-out),
+        background-color 150ms var(--ease-out),
+        transform 120ms var(--ease-out);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.975);
+    }
+
+    .btn-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 200ms var(--ease-out);
+    }
+
+    .btn-purple .btn-circle {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .btn-platinum .btn-circle {
+      background: var(--purple-main);
+      color: #ffffff;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-purple:hover {
+        background-color: #6d28d9;
+      }
+      .btn-purple:hover .btn-circle,
+      .btn-platinum:hover .btn-circle {
+        transform: translateX(2px);
+      }
+      .btn-platinum:hover {
+        background-color: #ffffff;
+      }
+      .btn-ghost:hover {
+        border-color: var(--purple-light);
+        background: rgba(124, 58, 237, 0.14);
+      }
+    }
+
+    /* --- LAYOUT OPCIÓN 1: Centrado Monumental sobre Horizonte 3D --- */
+    .layer-1 {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .layer-1-inner {
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: 28px 32px;
+      border-radius: 28px;
+      background: radial-gradient(ellipse at center, rgba(6, 6, 9, 0.72) 0%, rgba(6, 6, 9, 0.25) 70%, rgba(6, 6, 9, 0) 100%);
+    }
+
+    .layer-1 h1 {
+      font-size: clamp(2.25rem, 4.8vw, 4.15rem);
+      line-height: 1.04;
+      letter-spacing: -0.038em;
+    }
+
+    .layer-1 .subtitle {
+      font-size: clamp(1.04rem, 1.35vw, 1.2rem);
+      max-width: 54ch;
+    }
+
+    /* --- LAYOUT OPCIÓN 2: Editorial Asimétrico Suizo (Matriz Pin-Art) --- */
+    .layer-2 {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .layer-2-grid {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+      gap: 48px;
+      align-items: end;
+    }
+
+    .layer-2 h1 {
+      font-size: clamp(2.3rem, 4.7vw, 4.1rem);
+      line-height: 1.03;
+      letter-spacing: -0.038em;
+    }
+
+    .layer-2-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      padding: 26px 28px;
+      border-radius: 20px;
+      background: rgba(10, 10, 15, 0.74);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline);
+    }
+
+    .layer-2-aside .subtitle {
+      font-size: 1rem;
+    }
+
+    .layer-2-meta {
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--purple-light);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* --- LAYOUT OPCIÓN 3: Galería Baja (60% superior libre para esculpir relieve) --- */
+    .layer-3 {
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .layer-3-inner {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: 28px 48px;
+      align-items: end;
+      padding-top: 28px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .layer-3 h1 {
+      font-size: clamp(2.1rem, 4.1vw, 3.55rem);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+    }
+
+    .layer-3-right {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .layer-3-right .subtitle {
+      font-size: 0.98rem;
+    }
+
+    /* ======================================================================
+       DOCK FLOTANTE PARA ALTERNAR LAS 3 OPCIONES
+       ====================================================================== */
+    .lab-dock-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-inline: 16px;
+      pointer-events: none;
+    }
+
+    .lab-caption {
+      pointer-events: auto;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      color: var(--platinum-mid);
+      background: rgba(10, 10, 15, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hairline);
+      padding: 5px 14px;
+      border-radius: 9999px;
+      text-align: center;
+    }
+
+    .lab-caption strong {
+      color: var(--platinum);
+      font-weight: 600;
+    }
+
+    .lab-dock {
+      pointer-events: auto;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 9999px;
+      background: rgba(14, 14, 21, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--hairline-strong);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      max-width: 100%;
+    }
+
+    .dock-indicator {
+      position: absolute;
+      top: 5px;
+      left: 0;
+      height: calc(100% - 10px);
+      border-radius: 9999px;
+      background: var(--purple-main);
+      transition: transform 260ms var(--ease-out);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .dock-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--platinum-mid);
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 140ms var(--ease-out);
+    }
+
+    .dock-btn[aria-selected='true'] {
+      color: #ffffff;
+    }
+
+    .dock-key {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      opacity: 0.72;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--hairline);
+      margin-inline: 4px;
+    }
+
+    .dock-back {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--platinum-dim);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      transition: color 140ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .dock-btn:hover:not([aria-selected='true']) {
+        color: var(--platinum);
+      }
+
+      .dock-back:hover {
+        color: var(--platinum);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .top-nav {
+        display: none;
+      }
+
+      .layer-2-grid,
+      .layer-3-inner {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero-layer {
+        padding: 84px 20px 148px;
+      }
+
+      .layer-1-inner {
+        padding: 16px 8px;
+      }
+
+      .lab-dock {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+        border-radius: 18px;
+      }
+
+      .dock-indicator,
+      .dock-divider,
+      .dock-back,
+      .dock-key {
+        display: none;
+      }
+
+      .dock-btn {
+        justify-content: center;
+        padding: 10px 6px;
+        font-size: 0.76rem;
+        white-space: normal;
+        text-align: center;
+        border-radius: 12px;
+      }
+
+      .dock-btn[aria-selected='true'] {
+        background: var(--purple-main);
+      }
+
+      .btn-row {
+        width: 100%;
+      }
+
+      .btn-purple,
+      .btn-platinum,
+      .btn-ghost {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .btn-ghost {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas class="mesh-canvas" id="relief-canvas" aria-hidden="true"></canvas>
+
+    <!-- Cabecera limpia RKS -->
+    <header class="top-bar">
+      <a href="index.html" class="brand" aria-label="RKS — Volver al sitio completo">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="25" height="25" rx="7" fill="#0E0E14" stroke="rgba(167,139,250,0.45)" stroke-width="1.4"/>
+          <path d="M9 19.8V8.2h5.1a3.2 3.2 0 0 1 0 6.4H9" stroke="#F4F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14.4 14.6 19.4 19.8" stroke="#A78BFA" stroke-width="2.1" stroke-linecap="round"/>
+          <circle cx="19.5" cy="9.2" r="1.7" fill="#8B5CF6"/>
+        </svg>
+        <span>RKS</span>
+      </a>
+
+      <nav class="top-nav" aria-label="Navegación RKS">
+        <a href="index.html#soluciones">Soluciones</a>
+        <a href="index.html#impacto">Impacto</a>
+        <a href="index.html#casos">Casos</a>
+        <a href="index.html#metodologia">Metodología</a>
+      </nav>
+
+      <a href="index.html#diagnostico" class="top-cta">Agendar Diagnóstico Gratuito</a>
+    </header>
+
+    <!-- ====================================================================
+         OPCIÓN 1 — Relieve Topográfico 3D en Perspectiva
+         ==================================================================== -->
+    <section class="hero-layer layer-1 is-active" data-layer="1" aria-label="Opción 1: Relieve Topográfico 3D">
+      <div class="layer-1-inner">
+        <h1 class="hero-interactive">
+          Automatización e Inteligencia Artificial para PyMEs: Escala tu operación sin incrementar tu nómina.
+        </h1>
+        <p class="subtitle hero-interactive">
+          Ayudamos a empresas en México a eliminar tareas repetitivas, integrar analítica avanzada y automatizar procesos críticos mediante soluciones a la medida.
+        </p>
+        <div class="btn-row hero-interactive">
+          <a href="index.html#diagnostico" class="btn-platinum">
+            <span>Agendar Diagnóstico Gratuito</span>
+            <span class="btn-circle" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </span>
+          </a>
+          <a href="index.html#soluciones" class="btn-ghost">Explorar paquetes</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         OPCIÓN 2 — Matriz Escultórica Pin-Art (Layout Suizo Asimétrico)
+         ==================================================================== -->
+    <section class="hero-layer layer-2" data-layer="2" aria-label="Opción 2: Matriz Escultórica Pin-Art">
+      <div class="layer-2-grid">
+        <div class="hero-interactive">
+          <h1>
+            Escala tu operación sin incrementar tu nómina.
+          </h1>
+        </div>
+
+        <div class="layer-2-aside hero-interactive">
+          <p class="subtitle">
+            En RKS transformamos la complejidad operativa de las PyMEs en México mediante automatización inteligente, BI moderno y control de inventario a la medida.
+          </p>
+          <div class="btn-row">
+            <a href="index.html#diagnostico" class="btn-purple">
+              <span>Agendar Diagnóstico Gratuito</span>
+              <span class="btn-circle" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </a>
+          </div>
+          <div class="layer-2-meta">
+            <span>Menos fricción, más rentabilidad</span>
+            <span>ROI · 90 días</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         OPCIÓN 3 — Superficie Líquida Normal-Lit (Galería Baja)
+         ==================================================================== -->
+    <section class="hero-layer layer-3" data-layer="3" aria-label="Opción 3: Relieve Líquido de Contorno">
+      <div class="layer-3-inner">
+        <h1 class="hero-interactive">
+          Automatización e Inteligencia Artificial aplicada a PyMEs en México.
+        </h1>
+
+        <div class="layer-3-right hero-interactive">
+          <p class="subtitle">
+            Eliminamos tareas repetitivas, unificamos tus tableros BI y construimos control de inventario a medida para escalar sin inflar tu nómina.
+          </p>
+          <div class="btn-row">
+            <a href="index.html#diagnostico" class="btn-purple">
+              <span>Agendar Diagnóstico Gratuito</span>
+              <span class="btn-circle" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </span>
+            </a>
+            <a href="index.html#soluciones" class="btn-ghost">Ver paquetes</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SELECTOR FLOTANTE DE LAS 3 OPCIONES
+         ==================================================================== -->
+    <div class="lab-dock-wrap">
+      <div class="lab-caption" id="lab-caption">
+        <strong>Opción 1 — Relieve Topográfico 3D:</strong> Malla en perspectiva que se eleva al pasar el cursor y deja una estela escultórica.
+      </div>
+      <div class="lab-dock" role="tablist" aria-label="Alternar opciones de Homepage" id="lab-dock">
+        <div class="dock-indicator" id="dock-indicator" aria-hidden="true"></div>
+        <button type="button" class="dock-btn" role="tab" aria-selected="true" data-option="1">
+          <span class="dock-key">1</span>
+          <span>Topográfico 3D</span>
+        </button>
+        <button type="button" class="dock-btn" role="tab" aria-selected="false" data-option="2">
+          <span class="dock-key">2</span>
+          <span>Matriz Pin-Art</span>
+        </button>
+        <button type="button" class="dock-btn" role="tab" aria-selected="false" data-option="3">
+          <span class="dock-key">3</span>
+          <span>Relieve Líquido</span>
+        </button>
+        <span class="dock-divider" aria-hidden="true"></span>
+        <a href="index.html" class="dock-back">Sitio actual</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const canvas = document.getElementById('relief-canvas');
+      const ctx = canvas.getContext('2d');
+      const stage = document.getElementById('stage');
+      const dock = document.getElementById('lab-dock');
+      const indicator = document.getElementById('dock-indicator');
+      const captionEl = document.getElementById('lab-caption');
+      const buttons = Array.from(dock.querySelectorAll('.dock-btn'));
+      const layers = Array.from(document.querySelectorAll('.hero-layer'));
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const CAPTIONS = {
+        1: '<strong>Opción 1 — Topográfico 3D:</strong> Malla de puntos en perspectiva inclinada; tu cursor levanta crestas en relieve con luz morada y platino.',
+        2: '<strong>Opción 2 — Matriz Pin-Art:</strong> Retícula arquitectónica ortogonal tipo pines metálicos que se extruyen físicamente con sombra y ondas al clic.',
+        3: '<strong>Opción 3 — Relieve Líquido:</strong> Malla densa iluminada con normales 3D reales (luz platino + borde morado RKS) que se moldea como seda oscura.'
+      };
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let activeMode = 1;
+      let time = 0;
+
+      // Puntero suavizado + historial corto para estela fluida
+      const pointer = {
+        x: width * 0.5,
+        y: height * 0.5,
+        tx: width * 0.5,
+        ty: height * 0.5,
+        active: false,
+        energy: 0
+      };
+
+      // Impulsos al hacer clic
+      const pulses = [];
+
+      // Estado de cada motor
+      let mode1 = { cols: 0, rows: 0, h: null, v: null };
+      let mode2 = { cols: 0, rows: 0, spacing: 26, offsetX: 0, offsetY: 0, h: null, v: null };
+      let mode3 = { cols: 0, rows: 0, spacing: 18, offsetX: 0, offsetY: 0, h: null, v: null };
+
+      function setupGrids() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // --- Grid 1: Topográfico 3D en perspectiva ---
+        mode1.cols = width < 768 ? 34 : 62;
+        mode1.rows = width < 768 ? 26 : 40;
+        const len1 = mode1.cols * mode1.rows;
+        mode1.h = new Float32Array(len1);
+        mode1.v = new Float32Array(len1);
+
+        // --- Grid 2: Pin-Art ortogonal preciso ---
+        mode2.spacing = width < 768 ? 24 : 28;
+        mode2.cols = Math.ceil(width / mode2.spacing) + 1;
+        mode2.rows = Math.ceil(height / mode2.spacing) + 1;
+        mode2.offsetX = (width - (mode2.cols - 1) * mode2.spacing) * 0.5;
+        mode2.offsetY = (height - (mode2.rows - 1) * mode2.spacing) * 0.5;
+        const len2 = mode2.cols * mode2.rows;
+        mode2.h = new Float32Array(len2);
+        mode2.v = new Float32Array(len2);
+
+        // --- Grid 3: Relieve Líquido denso con iluminación de normales 3D ---
+        mode3.spacing = width < 768 ? 18 : 19;
+        mode3.cols = Math.ceil(width / mode3.spacing) + 1;
+        mode3.rows = Math.ceil(height / mode3.spacing) + 1;
+        mode3.offsetX = (width - (mode3.cols - 1) * mode3.spacing) * 0.5;
+        mode3.offsetY = (height - (mode3.rows - 1) * mode3.spacing) * 0.5;
+        const len3 = mode3.cols * mode3.rows;
+        mode3.h = new Float32Array(len3);
+        mode3.v = new Float32Array(len3);
+
+        // Demo sutil inicial antes de que el usuario mueva el mouse
+        if (!pointer.active) {
+          pointer.x = width * 0.5;
+          pointer.y = height * 0.44;
+          pointer.tx = pointer.x;
+          pointer.ty = pointer.y;
+        }
+      }
+
+      /* ====================================================================
+         MOTOR 1: RELIEVE TOPOGRÁFICO 3D (Proyección en perspectiva + crestas)
+         ==================================================================== */
+      function renderMode1() {
+        ctx.fillStyle = '#060609';
+        ctx.fillRect(0, 0, width, height);
+
+        const { cols, rows, h, v } = mode1;
+        const fov = Math.min(width, height) * 1.08;
+        const camY = 235;
+        const camZ = 540;
+        const planeW = width * 1.65;
+        const planeD = 1050;
+
+        // Punto interactivo (si no hay cursor, una órbita lenta elegante demuestra el relieve)
+        const demoX = width * (0.5 + Math.cos(time * 0.45) * 0.24);
+        const demoY = height * (0.48 + Math.sin(time * 0.62) * 0.14);
+        const curX = pointer.active ? pointer.x : demoX;
+        const curY = pointer.active ? pointer.y : demoY;
+        const radius = width < 768 ? 155 : 230;
+        const radiusSq = radius * radius;
+
+        // Pre-proyección base para medir distancia al cursor en pantalla
+        const sxArr = new Float32Array(cols * rows);
+        const syArr = new Float32Array(cols * rows);
+        const scArr = new Float32Array(cols * rows);
+
+        for (let r = 0; r < rows; r += 1) {
+          const rz = (r / (rows - 1)) * planeD - 120;
+          const depth = rz + camZ;
+          const scale = fov / Math.max(80, depth);
+          const baseY = height * 0.34 + camY * scale;
+
+          for (let c = 0; c < cols; c += 1) {
+            const idx = r * cols + c;
+            const wx = (c / (cols - 1) - 0.5) * planeW;
+            const sx = width * 0.5 + wx * scale;
+
+            // Altura ambiental orgánica muy sutil
+            const ambient =
+              Math.sin(c * 0.22 + time * 0.85) * Math.cos(r * 0.24 - time * 0.65) * 6;
+
+            let target = ambient;
+            const dx = sx - curX;
+            const dy = baseY - curY;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < radiusSq) {
+              const norm = Math.sqrt(distSq) / radius;
+              // Campana gaussiana suave formando relieve elevado
+              const dome = Math.exp(-norm * norm * 3.4) * (pointer.active ? 118 : 68);
+              target += dome;
+            }
+
+            // Ondas de clic
+            for (let p = 0; p < pulses.length; p += 1) {
+              const pu = pulses[p];
+              const d = Math.hypot(sx - pu.x, baseY - pu.y);
+              const band = Math.abs(d - pu.r);
+              if (band < 70) {
+                target += Math.cos((band / 70) * Math.PI * 0.5) * pu.s * 72;
+              }
+            }
+
+            // Física de resorte con persistencia de estela
+            v[idx] += (target - h[idx]) * 0.11;
+            v[idx] *= 0.82;
+            h[idx] += v[idx];
+
+            sxArr[idx] = sx;
+            syArr[idx] = baseY - h[idx] * scale;
+            scArr[idx] = scale;
+          }
+        }
+
+        // Líneas sutiles conectando únicamente las crestas elevadas (topografía real)
+        ctx.lineWidth = 1;
+        for (let r = 0; r < rows - 1; r += 1) {
+          for (let c = 0; c < cols - 1; c += 1) {
+            const idx = r * cols + c;
+            const elev = Math.max(0, (h[idx] - 12) / 100);
+            if (elev < 0.08) continue;
+
+            const alpha = Math.min(0.45, elev * 0.48);
+            ctx.strokeStyle = `rgba(139, 92, 246, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(sxArr[idx], syArr[idx]);
+            ctx.lineTo(sxArr[idx + 1], syArr[idx + 1]);
+            ctx.moveTo(sxArr[idx], syArr[idx]);
+            ctx.lineTo(sxArr[idx + cols], syArr[idx + cols]);
+            ctx.stroke();
+          }
+        }
+
+        // Dibujo de puntos de atrás hacia adelante
+        for (let r = rows - 1; r >= 0; r -= 1) {
+          const depthFade = 1 - (r / rows) * 0.65;
+          for (let c = 0; c < cols; c += 1) {
+            const idx = r * cols + c;
+            const elev = Math.max(0, Math.min(1, (h[idx] - 4) / 105));
+            const dotR = (1.25 + elev * 2.55) * Math.max(0.55, scArr[idx]);
+
+            // Interpolación de color: grafito discreto -> morado RKS -> cresta platino
+            let red, green, blue, alpha;
+            if (elev < 0.55) {
+              const t = elev / 0.55;
+              red = Math.round(130 + (124 - 130) * t);
+              green = Math.round(130 + (58 - 130) * t);
+              blue = Math.round(150 + (237 - 150) * t);
+              alpha = (0.2 + t * 0.65) * depthFade;
+            } else {
+              const t = (elev - 0.55) / 0.45;
+              red = Math.round(124 + (244 - 124) * t);
+              green = Math.round(58 + (244 - 58) * t);
+              blue = Math.round(237 + (247 - 237) * t);
+              alpha = (0.85 + t * 0.15) * Math.max(0.5, depthFade);
+            }
+
+            ctx.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(sxArr[idx], syArr[idx], dotR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      /* ====================================================================
+         MOTOR 2: MATRIZ ESCULTÓRICA PIN-ART (Relieve extruido con tallo 3D)
+         ==================================================================== */
+      function renderMode2() {
+        ctx.fillStyle = '#07070b';
+        ctx.fillRect(0, 0, width, height);
+
+        const { cols, rows, spacing, offsetX, offsetY, h, v } = mode2;
+        const demoX = width * (0.36 + Math.cos(time * 0.52) * 0.2);
+        const demoY = height * (0.46 + Math.sin(time * 0.44) * 0.18);
+        const curX = pointer.active ? pointer.x : demoX;
+        const curY = pointer.active ? pointer.y : demoY;
+        const radius = width < 768 ? 140 : 210;
+        const radiusSq = radius * radius;
+
+        // Propagación física de vecinos (efecto placa elástica)
+        for (let r = 0; r < rows; r += 1) {
+          const by = offsetY + r * spacing;
+          for (let c = 0; c < cols; c += 1) {
+            const idx = r * cols + c;
+            const bx = offsetX + c * spacing;
+
+            let target = Math.sin(c * 0.18 + time * 0.7) * Math.sin(r * 0.18 - time * 0.5) * 0.04;
+            const dx = bx - curX;
+            const dy = by - curY;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < radiusSq) {
+              const norm = Math.sqrt(distSq) / radius;
+              const lift = Math.pow(1 - norm, 2.1) * (pointer.active ? 1.0 : 0.62);
+              target += lift;
+            }
+
+            for (let p = 0; p < pulses.length; p += 1) {
+              const pu = pulses[p];
+              const d = Math.hypot(bx - pu.x, by - pu.y);
+              const band = Math.abs(d - pu.r);
+              if (band < 60) {
+                target += Math.cos((band / 60) * Math.PI * 0.5) * pu.s * 0.85;
+              }
+            }
+
+            v[idx] += (target - h[idx]) * 0.14;
+            v[idx] *= 0.8;
+            h[idx] += v[idx];
+          }
+        }
+
+        // Renderizado de pines con extrusión direccional (luz desde arriba-izquierda)
+        for (let r = 0; r < rows; r += 1) {
+          const by = offsetY + r * spacing;
+          for (let c = 0; c < cols; c += 1) {
+            const idx = r * cols + c;
+            const bx = offsetX + c * spacing;
+            const elev = Math.max(0, Math.min(1.15, h[idx]));
+
+            // Base empotrada (agujero/ancla sutil en el metal negro)
+            if (elev < 0.04) {
+              ctx.fillStyle = 'rgba(244, 244, 247, 0.15)';
+              ctx.beginPath();
+              ctx.arc(bx, by, 1.35, 0, Math.PI * 2);
+              ctx.fill();
+              continue;
+            }
+
+            // Desplazamiento 3D hacia el observador (arriba-izquierda = relieve físico real)
+            const extrudeX = -elev * 13;
+            const extrudeY = -elev * 22;
+            const topX = bx + extrudeX;
+            const topY = by + extrudeY;
+
+            // Tallo/columna sombreada en morado oscuro conectando base -> cabeza elevada
+            const stemGrad = ctx.createLinearGradient(bx, by, topX, topY);
+            stemGrad.addColorStop(0, 'rgba(124, 58, 237, 0.05)');
+            stemGrad.addColorStop(1, `rgba(139, 92, 246, ${(0.28 + elev * 0.45).toFixed(3)})`);
+            ctx.strokeStyle = stemGrad;
+            ctx.lineWidth = 1.4 + elev * 1.9;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(topX, topY);
+            ctx.stroke();
+
+            // Cabeza del pin (crece ligeramente por cercanía + brillo especular platino/morado)
+            const headR = 1.6 + elev * 3.1;
+            const t = Math.min(1, elev);
+            const rr = Math.round(139 + (244 - 139) * Math.pow(t, 1.4));
+            const gg = Math.round(92 + (244 - 92) * Math.pow(t, 1.4));
+            const bb = Math.round(246 + (247 - 246) * Math.pow(t, 1.4));
+
+            ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${(0.42 + t * 0.58).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(topX, topY, headR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      /* ====================================================================
+         MOTOR 3: RELIEVE LÍQUIDO NORMAL-LIT (Sombreado 3D real con luz doble)
+         ==================================================================== */
+      function renderMode3() {
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, width, height);
+
+        const { cols, rows, spacing, offsetX, offsetY, h, v } = mode3;
+        const demoX = width * (0.5 + Math.sin(time * 0.42) * 0.26);
+        const demoY = height * (0.34 + Math.cos(time * 0.55) * 0.14);
+        const curX = pointer.active ? pointer.x : demoX;
+        const curY = pointer.active ? pointer.y : demoY;
+        const radius = width < 768 ? 165 : 265;
+        const radiusSq = radius * radius;
+
+        // 1) Actualizar campo de altura viscoso (efecto seda / espuma con memoria)
+        for (let r = 0; r < rows; r += 1) {
+          const by = offsetY + r * spacing;
+          for (let c = 0; c < cols; c += 1) {
+            const idx = r * cols + c;
+            const bx = offsetX + c * spacing;
+
+            let target =
+              Math.sin(c * 0.12 + time * 0.55) * Math.cos(r * 0.14 + time * 0.45) * 3.2;
+
+            const dx = bx - curX;
+            const dy = by - curY;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < radiusSq) {
+              const norm = Math.sqrt(distSq) / radius;
+              target += Math.exp(-norm * norm * 2.8) * (pointer.active ? 54 : 34);
+            }
+
+            for (let p = 0; p < pulses.length; p += 1) {
+              const pu = pulses[p];
+              const d = Math.hypot(bx - pu.x, by - pu.y);
+              const band = Math.abs(d - pu.r);
+              if (band < 85) {
+                target += Math.cos((band / 85) * Math.PI * 0.5) * pu.s * 38;
+              }
+            }
+
+            // Resorte lento y viscoso para estela sedosa
+            v[idx] += (target - h[idx]) * 0.065;
+            v[idx] *= 0.88;
+            h[idx] += v[idx];
+          }
+        }
+
+        // 2) Calcular normales 3D reales (∂h/∂x, ∂h/∂y) e iluminar con:
+        //    - Key light superior izquierda (Blanco Platino #F4F4F7)
+        //    - Rim light inferior derecha (Morado Real RKS #7C3AED)
+        for (let r = 1; r < rows - 1; r += 1) {
+          const by = offsetY + r * spacing;
+          for (let c = 1; c < cols - 1; c += 1) {
+            const idx = r * cols + c;
+            const bx = offsetX + c * spacing;
+            const heightVal = h[idx];
+
+            // Gradiente de superficie (pendiente)
+            const dhdx = (h[idx + 1] - h[idx - 1]) * 0.5;
+            const dhdy = (h[idx + cols] - h[idx - cols]) * 0.5;
+
+            // Normal unitaria aproximada
+            const nx = -dhdx * 0.24;
+            const ny = -dhdy * 0.24;
+            const nz = 1;
+            const invLen = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+            const unx = nx * invLen;
+            const uny = ny * invLen;
+            const unz = nz * invLen;
+
+            // Luz 1: Platino desde arriba-izquierda (-0.6, -0.7, 0.4)
+            const keyDot = Math.max(0, unx * -0.62 + uny * -0.68 + unz * 0.39);
+            const keySpec = Math.pow(keyDot, 2.2);
+
+            // Luz 2: Morado RKS desde abajo-derecha (+0.68, +0.62, 0.38)
+            const rimDot = Math.max(0, unx * 0.68 + uny * 0.62 + unz * 0.38);
+            const rimSpec = Math.pow(rimDot, 1.5);
+
+            // Desplazamiento sutil siguiendo la normal + altura para efecto de relieve real
+            const px = bx + unx * heightVal * 0.45;
+            const py = by - heightVal * 0.62 + uny * heightVal * 0.35;
+
+            const elevNorm = Math.max(0, Math.min(1, heightVal / 50));
+            const dotSize = 1.05 + elevNorm * 2.15 + keySpec * 0.9;
+
+            // Mezcla física de luces sobre cada micro-punto
+            const rCol = Math.min(255, Math.round(38 + keySpec * 215 + rimSpec * 124 + elevNorm * 35));
+            const gCol = Math.min(255, Math.round(36 + keySpec * 214 + rimSpec * 58 + elevNorm * 14));
+            const bCol = Math.min(255, Math.round(48 + keySpec * 220 + rimSpec * 237 + elevNorm * 65));
+            const alpha = Math.min(0.98, 0.14 + elevNorm * 0.45 + keySpec * 0.45 + rimSpec * 0.52);
+
+            ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, dotSize, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function tick() {
+        if (!reducedMotion) {
+          time += 0.016;
+          pointer.x += (pointer.tx - pointer.x) * 0.22;
+          pointer.y += (pointer.ty - pointer.y) * 0.22;
+
+          for (let i = pulses.length - 1; i >= 0; i -= 1) {
+            pulses[i].r += 10;
+            pulses[i].s *= 0.93;
+            if (pulses[i].s < 0.03) pulses.splice(i, 1);
+          }
+        }
+
+        if (activeMode === 1) renderMode1();
+        else if (activeMode === 2) renderMode2();
+        else renderMode3();
+
+        if (!reducedMotion) {
+          window.requestAnimationFrame(tick);
+        }
+      }
+
+      /* ====================================================================
+         CONTROLADOR DEL SELECTOR (1 / 2 / 3)
+         ==================================================================== */
+      function positionDockIndicator(activeBtn) {
+        if (!activeBtn || !indicator) return;
+        indicator.style.width = `${activeBtn.offsetWidth}px`;
+        indicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      }
+
+      function setOption(optNum) {
+        activeMode = optNum;
+        buttons.forEach((btn) => {
+          const isMatch = Number(btn.dataset.option) === optNum;
+          btn.setAttribute('aria-selected', String(isMatch));
+          if (isMatch) positionDockIndicator(btn);
+        });
+
+        layers.forEach((layer) => {
+          layer.classList.toggle('is-active', Number(layer.dataset.layer) === optNum);
+        });
+
+        if (captionEl) {
+          captionEl.innerHTML = CAPTIONS[optNum];
+        }
+
+        if (reducedMotion) {
+          tick();
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => setOption(Number(btn.dataset.option)));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '1') setOption(1);
+        else if (e.key === '2') setOption(2);
+        else if (e.key === '3') setOption(3);
+      });
+
+      stage.addEventListener(
+        'pointermove',
+        (e) => {
+          pointer.tx = e.clientX;
+          pointer.ty = e.clientY;
+          pointer.active = true;
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('a, button, .lab-dock')) return;
+        pointer.tx = e.clientX;
+        pointer.ty = e.clientY;
+        pointer.active = true;
+        pulses.push({ x: e.clientX, y: e.clientY, r: 10, s: 1 });
+      });
+
+      let resizeTimeout = null;
+      window.addEventListener(
+        'resize',
+        () => {
+          window.clearTimeout(resizeTimeout);
+          resizeTimeout = window.setTimeout(() => {
+            setupGrids();
+            const currentBtn = buttons.find((b) => b.getAttribute('aria-selected') === 'true');
+            positionDockIndicator(currentBtn);
+            if (reducedMotion) tick();
+          }, 120);
+        },
+        { passive: true }
+      );
+
+      setupGrids();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          positionDockIndicator(buttons[0]);
+        });
+      }
+      positionDockIndicator(buttons[0]);
+      tick();
+    })();
+  </script>
+</body>
+</html>
