@@ -1,117 +1,49 @@
 /**
- * RKS — Motor Cinético 3D Antigravity + Interacciones UX 2026 (Vanilla ES6)
- * Campo magnético de alta visibilidad sobre lienzo Blanco Galería:
- * - Anillo escultórico 3D en órbita y respiración continua (Morado Real + Negro Obsidiana)
- * - Trazos vectoriales orientados dinámicamente por su vector de flujo y velocidad
- * - Campo de repulsión/vórtice magnético al cursor (260px) con retorno elástico (spring)
- * - Onda expansiva radial al hacer clic/tocar en el Hero
+ * RKS — Motor Topográfico 3D (Opción 1 Original) + Interacciones UX 2026
+ * Optimizado para despliegue ligero en Hostinger (Vanilla ES6, cero dependencias).
  */
 (function () {
   'use strict';
 
   // =========================================================================
   // CONFIGURACIÓN DE ENVÍO PARA HOSTINGER (Opcional)
+  // Reemplaza null por tu endpoint de Formspree, Make/n8n webhook o PHP en Hostinger
   // =========================================================================
   const FORM_ENDPOINT = null;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* -----------------------------------------------------------------------
-     0. Campo Cinético Escultórico 3D estilo Antigravity (Alta Visibilidad)
+     0. Motor Topográfico 3D de Malla de Puntos (Opción 1 Original RKS)
+        Malla en perspectiva sobre Negro Obsidiana (#060609); al pasar el
+        cursor se levantan crestas suaves con líneas topográficas en Morado
+        RKS (#7C3AED / #8B5CF6) y cumbres Platino (#F4F4F7).
      ----------------------------------------------------------------------- */
-  function initAntigravityField() {
-    const canvas = document.getElementById('rks-antigravity-canvas');
-    if (!canvas) return;
+  function initTopographicMesh() {
+    const canvas = document.getElementById('rks-topographic-canvas');
+    const hero = document.getElementById('hero-section');
+    if (!canvas || !hero) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const hero = canvas.closest('.hero-antigravity');
-
-    // Paleta de alto contraste sobre Blanco Galería (#FFFFFF)
-    const palette = [
-      { r: 109, g: 40, b: 217 },  // Morado Real RKS (#6D28D9)
-      { r: 124, g: 58, b: 237 },  // Morado Vibrante (#7C3AED)
-      { r: 76, g: 29, b: 149 },   // Morado Profundo (#4C1D95)
-      { r: 139, g: 92, b: 246 },  // Violeta Medio (#8B5CF6)
-      { r: 10, g: 10, b: 15 }     // Negro Obsidiana (#0A0A0F)
-    ];
 
     let width = 0;
     let height = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let particles = [];
-    let ripples = [];
-    let pointer = { x: -9999, y: -9999, prevX: -9999, prevY: -9999, vx: 0, vy: 0, active: false };
+    let cols = 62;
+    let rows = 40;
+    let h = null;
+    let v = null;
+    let sxArr = null;
+    let syArr = null;
+    let scArr = null;
     let rafId = null;
     let isVisible = true;
     let time = 0;
 
-    function buildRingParticles() {
-      const minDim = Math.min(width, height);
-      const isMobile = width < 768;
-      // Alta densidad escultórica que se percibe al instante
-      const count = isMobile ? 160 : 340;
-      particles = [];
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false };
+    const pulses = [];
 
-      for (let i = 0; i < count; i += 1) {
-        // Distribución en 3 capas concéntricas de anillo + nube flotante periférica
-        const goldenAngle = i * 2.399963229728653;
-        const layer = i % 10;
-        let radiusNorm;
-        if (layer < 6) {
-          // Anillo principal visible rodeando el titular
-          radiusNorm = 0.34 + (i / count) * 0.24 + (Math.random() - 0.5) * 0.08;
-        } else if (layer < 9) {
-          // Banda exterior expansiva
-          radiusNorm = 0.55 + Math.random() * 0.36;
-        } else {
-          // Partículas interiores más suaves
-          radiusNorm = 0.22 + Math.random() * 0.14;
-        }
-
-        const rxScale = isMobile ? 0.85 : width / Math.max(height, 1) * 0.62;
-        const ryScale = isMobile ? 0.58 : 0.72;
-        const depth = 0.45 + Math.random() * 0.95; // Profundidad 3D simulada
-
-        // Selección cromática: 72% tonos morado RKS, 28% negro obsidiana
-        const colorIndex = i % 7 === 0 || i % 11 === 0 ? 4 : i % 4;
-        const color = palette[colorIndex];
-        const isDot = i % 5 === 0;
-
-        particles.push({
-          baseAngle: goldenAngle,
-          radiusX: minDim * radiusNorm * rxScale,
-          radiusY: minDim * radiusNorm * ryScale,
-          depth,
-          orbitSpeed: (0.00055 + Math.random() * 0.00085) * (i % 2 === 0 ? 1 : -0.65),
-          waveAmp: 10 + Math.random() * 22,
-          waveFreq: 1.4 + Math.random() * 1.8,
-          phase: Math.random() * Math.PI * 2,
-          x: width * 0.5,
-          y: height * 0.5,
-          dx: 0,
-          dy: 0,
-          vx: 0,
-          vy: 0,
-          thickness: (isDot ? 2.4 : 2.1 + Math.random() * 1.6) * (0.7 + depth * 0.45),
-          length: isDot ? 0 : (10 + Math.random() * 16) * (0.7 + depth * 0.45),
-          alpha: (0.42 + Math.random() * 0.5) * Math.min(1, 0.55 + depth * 0.5),
-          color
-        });
-      }
-
-      // Colocar inmediatamente en sus posiciones orbitales iniciales (sin explosión desde el centro)
-      const cx = width * 0.5;
-      const cy = height * 0.5;
-      for (let i = 0; i < particles.length; i += 1) {
-        const p = particles[i];
-        p.x = cx + Math.cos(p.baseAngle) * p.radiusX;
-        p.y = cy + Math.sin(p.baseAngle) * p.radiusY;
-      }
-    }
-
-    function resize() {
-      if (!hero) return;
+    function setup() {
       const rect = hero.getBoundingClientRect();
       width = Math.max(320, Math.round(rect.width));
       height = Math.max(520, Math.round(rect.height));
@@ -119,124 +51,148 @@
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildRingParticles();
-      draw(true);
+
+      cols = width < 768 ? 34 : 62;
+      rows = width < 768 ? 26 : 40;
+      const len = cols * rows;
+      h = new Float32Array(len);
+      v = new Float32Array(len);
+      sxArr = new Float32Array(len);
+      syArr = new Float32Array(len);
+      scArr = new Float32Array(len);
+
+      if (!pointer.active) {
+        pointer.x = width * 0.5;
+        pointer.y = height * 0.48;
+        pointer.tx = pointer.x;
+        pointer.ty = pointer.y;
+      }
+
+      render(true);
     }
 
-    function draw(staticOnly) {
-      ctx.clearRect(0, 0, width, height);
+    function render(staticFrame) {
+      ctx.fillStyle = '#060609';
+      ctx.fillRect(0, 0, width, height);
 
-      const cx = width * 0.5;
-      const cy = height * 0.5;
-      const repelRadius = width < 768 ? 160 : 250;
-      const repelRadiusSq = repelRadius * repelRadius;
+      const fov = Math.min(width, height) * 1.08;
+      const camY = 235;
+      const camZ = 540;
+      const planeW = width * 1.65;
+      const planeD = 1050;
 
-      if (!staticOnly) {
+      if (!staticFrame) {
         time += 0.016;
-        // Decaimiento suave de velocidad del puntero
-        pointer.vx *= 0.86;
-        pointer.vy *= 0.86;
-      }
+        pointer.x += (pointer.tx - pointer.x) * 0.22;
+        pointer.y += (pointer.ty - pointer.y) * 0.22;
 
-      // Actualizar ondas de clic (antigravity pulse)
-      for (let r = ripples.length - 1; r >= 0; r -= 1) {
-        const rip = ripples[r];
-        rip.radius += 11;
-        rip.strength *= 0.94;
-        if (rip.strength < 0.04 || rip.radius > Math.max(width, height)) {
-          ripples.splice(r, 1);
+        for (let i = pulses.length - 1; i >= 0; i -= 1) {
+          pulses[i].r += 10;
+          pulses[i].s *= 0.93;
+          if (pulses[i].s < 0.03) pulses.splice(i, 1);
         }
       }
 
-      // Respiración global sutil del anillo 3D (como antigravity.google)
-      const breath = staticOnly ? 1 : 1 + Math.sin(time * 0.7) * 0.045;
+      const demoX = width * (0.5 + Math.cos(time * 0.45) * 0.24);
+      const demoY = height * (0.48 + Math.sin(time * 0.62) * 0.14);
+      const curX = pointer.active ? pointer.x : demoX;
+      const curY = pointer.active ? pointer.y : demoY;
+      const radius = width < 768 ? 155 : 230;
+      const radiusSq = radius * radius;
 
-      for (let i = 0; i < particles.length; i += 1) {
-        const p = particles[i];
+      for (let r = 0; r < rows; r += 1) {
+        const rz = (r / (rows - 1)) * planeD - 120;
+        const depth = rz + camZ;
+        const scale = fov / Math.max(80, depth);
+        const baseY = height * 0.34 + camY * scale;
 
-        const angle = p.baseAngle + (staticOnly ? 0 : time * p.orbitSpeed * 60);
-        const radialWave = staticOnly
-          ? 0
-          : Math.sin(time * p.waveFreq + p.phase + angle * 2) * p.waveAmp;
+        for (let c = 0; c < cols; c += 1) {
+          const idx = r * cols + c;
+          const wx = (c / (cols - 1) - 0.5) * planeW;
+          const sx = width * 0.5 + wx * scale;
 
-        const targetX = cx + Math.cos(angle) * (p.radiusX * breath + radialWave);
-        const targetY = cy + Math.sin(angle) * (p.radiusY * breath + radialWave * 0.85);
+          const ambient =
+            Math.sin(c * 0.22 + time * 0.85) * Math.cos(r * 0.24 - time * 0.65) * 6;
 
-        if (!staticOnly) {
-          // Fuerza de repulsión magnética + vórtice tangencial con el cursor
-          const curX = targetX + p.dx;
-          const curY = targetY + p.dy;
+          let target = ambient;
+          const dx = sx - curX;
+          const dy = baseY - curY;
+          const distSq = dx * dx + dy * dy;
 
-          if (pointer.active) {
-            const diffX = curX - pointer.x;
-            const diffY = curY - pointer.y;
-            const distSq = diffX * diffX + diffY * diffY;
-            if (distSq < repelRadiusSq && distSq > 1) {
-              const dist = Math.sqrt(distSq);
-              const falloff = Math.pow(1 - dist / repelRadius, 1.5);
-              const nx = diffX / dist;
-              const ny = diffY / dist;
-              // Repulsión fuerte + ligero remolino + estela de velocidad del puntero
-              p.vx += nx * falloff * 5.2 - ny * falloff * 1.4 + pointer.vx * falloff * 0.14;
-              p.vy += ny * falloff * 5.2 + nx * falloff * 1.4 + pointer.vy * falloff * 0.14;
+          if (distSq < radiusSq) {
+            const norm = Math.sqrt(distSq) / radius;
+            const dome = Math.exp(-norm * norm * 3.4) * (pointer.active ? 118 : 68);
+            target += dome;
+          }
+
+          for (let p = 0; p < pulses.length; p += 1) {
+            const pu = pulses[p];
+            const d = Math.hypot(sx - pu.x, baseY - pu.y);
+            const band = Math.abs(d - pu.r);
+            if (band < 70) {
+              target += Math.cos((band / 70) * Math.PI * 0.5) * pu.s * 72;
             }
           }
 
-          // Ondas expansivas al hacer clic
-          for (let r = 0; r < ripples.length; r += 1) {
-            const rip = ripples[r];
-            const rx = curX - rip.x;
-            const ry = curY - rip.y;
-            const d = Math.sqrt(rx * rx + ry * ry) || 1;
-            const band = Math.abs(d - rip.radius);
-            if (band < 75) {
-              const impulse = (1 - band / 75) * rip.strength * 7.5;
-              p.vx += (rx / d) * impulse;
-              p.vy += (ry / d) * impulse;
-            }
+          if (staticFrame) {
+            h[idx] = target;
+          } else {
+            v[idx] += (target - h[idx]) * 0.11;
+            v[idx] *= 0.82;
+            h[idx] += v[idx];
           }
 
-          // Física de resorte amortiguado (spring return)
-          p.vx += -p.dx * 0.055;
-          p.vy += -p.dy * 0.055;
-          p.vx *= 0.85;
-          p.vy *= 0.85;
-          p.dx += p.vx;
-          p.dy += p.vy;
+          sxArr[idx] = sx;
+          syArr[idx] = baseY - h[idx] * scale;
+          scArr[idx] = scale;
         }
+      }
 
-        p.x = targetX + p.dx;
-        p.y = targetY + p.dy;
+      // Líneas finas topográficas únicamente en zonas elevadas
+      ctx.lineWidth = 1;
+      for (let r = 0; r < rows - 1; r += 1) {
+        for (let c = 0; c < cols - 1; c += 1) {
+          const idx = r * cols + c;
+          const elev = Math.max(0, (h[idx] - 12) / 100);
+          if (elev < 0.08) continue;
 
-        // Orientación dinámica del trazo: sigue la tangente orbital + inclinación por velocidad
-        const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-        const tangentAngle = Math.atan2(p.y - cy, p.x - cx) + Math.PI * 0.5;
-        const motionAngle = speed > 0.6 ? Math.atan2(p.vy, p.vx) : tangentAngle;
-        const blend = Math.min(1, speed / 5.5);
-        const renderAngle = tangentAngle + (motionAngle - tangentAngle) * blend * 0.65;
-
-        // Aumento sutil de energía visual cuando el cursor agita las partículas
-        const energyBoost = Math.min(0.32, speed * 0.045);
-        const finalAlpha = Math.min(0.96, p.alpha + energyBoost);
-        const { r, g, b } = p.color;
-
-        if (p.length > 0) {
-          const dynamicLen = p.length + Math.min(14, speed * 1.35);
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(renderAngle);
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${finalAlpha.toFixed(3)})`;
-          ctx.lineWidth = p.thickness;
-          ctx.lineCap = 'round';
+          const alpha = Math.min(0.45, elev * 0.48);
+          ctx.strokeStyle = `rgba(139, 92, 246, ${alpha.toFixed(3)})`;
           ctx.beginPath();
-          ctx.moveTo(-dynamicLen * 0.5, 0);
-          ctx.lineTo(dynamicLen * 0.5, 0);
+          ctx.moveTo(sxArr[idx], syArr[idx]);
+          ctx.lineTo(sxArr[idx + 1], syArr[idx + 1]);
+          ctx.moveTo(sxArr[idx], syArr[idx]);
+          ctx.lineTo(sxArr[idx + cols], syArr[idx + cols]);
           ctx.stroke();
-          ctx.restore();
-        } else {
-          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${finalAlpha.toFixed(3)})`;
+        }
+      }
+
+      // Puntos de atrás hacia adelante: grafito -> morado RKS -> cresta platino
+      for (let r = rows - 1; r >= 0; r -= 1) {
+        const depthFade = 1 - (r / rows) * 0.65;
+        for (let c = 0; c < cols; c += 1) {
+          const idx = r * cols + c;
+          const elev = Math.max(0, Math.min(1, (h[idx] - 4) / 105));
+          const dotR = (1.25 + elev * 2.55) * Math.max(0.55, scArr[idx]);
+
+          let red, green, blue, alpha;
+          if (elev < 0.55) {
+            const t = elev / 0.55;
+            red = Math.round(130 + (124 - 130) * t);
+            green = Math.round(130 + (58 - 130) * t);
+            blue = Math.round(150 + (237 - 150) * t);
+            alpha = (0.2 + t * 0.65) * depthFade;
+          } else {
+            const t = (elev - 0.55) / 0.45;
+            red = Math.round(124 + (244 - 124) * t);
+            green = Math.round(58 + (244 - 58) * t);
+            blue = Math.round(237 + (247 - 237) * t);
+            alpha = (0.85 + t * 0.15) * Math.max(0.5, depthFade);
+          }
+
+          ctx.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.thickness * 0.85, 0, Math.PI * 2);
+          ctx.arc(sxArr[idx], syArr[idx], dotR, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -247,13 +203,13 @@
         rafId = null;
         return;
       }
-      draw(false);
+      render(false);
       rafId = window.requestAnimationFrame(loop);
     }
 
     function start() {
       if (prefersReducedMotion.matches) {
-        draw(true);
+        render(true);
         return;
       }
       if (!rafId && isVisible) {
@@ -261,41 +217,33 @@
       }
     }
 
-    if (hero) {
-      hero.addEventListener(
-        'pointermove',
-        (e) => {
-          const rect = hero.getBoundingClientRect();
-          const nx = e.clientX - rect.left;
-          const ny = e.clientY - rect.top;
-          if (pointer.active) {
-            pointer.vx = Math.max(-28, Math.min(28, nx - pointer.x));
-            pointer.vy = Math.max(-28, Math.min(28, ny - pointer.y));
-          }
-          pointer.x = nx;
-          pointer.y = ny;
-          pointer.active = true;
-        },
-        { passive: true }
-      );
-
-      hero.addEventListener('pointerleave', () => {
-        pointer.active = false;
-      });
-
-      hero.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('a, button')) return;
+    hero.addEventListener(
+      'pointermove',
+      (e) => {
         const rect = hero.getBoundingClientRect();
-        ripples.push({
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-          radius: 12,
-          strength: 1
-        });
-      });
-    }
+        pointer.tx = e.clientX - rect.left;
+        pointer.ty = e.clientY - rect.top;
+        pointer.active = true;
+      },
+      { passive: true }
+    );
 
-    if ('IntersectionObserver' in window && hero) {
+    hero.addEventListener('pointerleave', () => {
+      pointer.active = false;
+    });
+
+    hero.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('a, button')) return;
+      const rect = hero.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      pointer.tx = x;
+      pointer.ty = y;
+      pointer.active = true;
+      pulses.push({ x, y, r: 10, s: 1 });
+    });
+
+    if ('IntersectionObserver' in window) {
       const heroVis = new IntersectionObserver(
         (entries) => {
           isVisible = entries[0].isIntersecting;
@@ -311,16 +259,16 @@
       'resize',
       () => {
         window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(resize, 120);
+        resizeTimer = window.setTimeout(setup, 120);
       },
       { passive: true }
     );
 
-    resize();
+    setup();
     start();
   }
 
-  initAntigravityField();
+  initTopographicMesh();
 
   /* -----------------------------------------------------------------------
      1. Barra de progreso de lectura (GPU transform: scaleX) + Nav activa
